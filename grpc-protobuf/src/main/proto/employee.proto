@@ -1,0 +1,43 @@
+syntax = "proto3";
+package office;
+
+option java_multiple_files=true;
+option java_package="anand.office.grpc";
+option java_outer_classname="EmployeeProto";
+
+import "google/protobuf/timestamp.proto";
+
+message Employee {
+  int32 id=1;
+  string name=2;
+  double salary=3;
+  repeated Department departments=4;
+  map<string,string> addressMap=5;
+  bool isActive=6;
+  bytes profilePicture=7;
+  google.protobuf.Timestamp joinDate=8;
+}
+message Department {
+  int32 id=1;
+  string name=2;
+}
+message EmployeeRequest {
+  int32 id=1;
+}
+
+message EmployeeList {
+  repeated Employee employees=1;
+}
+message EmptyRequest {
+
+}
+service EmployeeService {
+  //get employee by id
+  rpc getEmployee(EmployeeRequest) returns(Employee);
+
+  //add an employee
+  rpc addEmployee(Employee) returns(Employee);
+
+  //get all employees
+  rpc getAllEmployees(EmptyRequest) returns(EmployeeList);
+}
