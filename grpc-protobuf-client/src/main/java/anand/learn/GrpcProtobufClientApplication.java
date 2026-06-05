@@ -19,5 +19,6 @@ public class GrpcProtobufClientApplication implements CommandLineRunner {
 	@Override
 	public void run(String... args) throws Exception {
 		System.out.println("gRPC client response : "+stockClientService.getStockPrice("GOOGL"));
+		stockClientService.subscribeStockPrice("GOOGL");
 	}
 }

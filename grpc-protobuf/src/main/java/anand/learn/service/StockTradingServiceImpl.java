@@ -5,9 +5,15 @@ import anand.learn.repository.StockRepository;
 import anand.stock.grpc.StockRequest;
 import anand.stock.grpc.StockResponse;
 import anand.stock.grpc.StockTradingServiceGrpc;
+import io.grpc.Status;
+import io.grpc.stub.ServerCallStreamObserver;
 import io.grpc.stub.StreamObserver;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.grpc.server.service.GrpcService;
+
+import java.time.Instant;
+import java.util.Random;
+import java.util.concurrent.TimeUnit;
 
 @GrpcService
 public class StockTradingServiceImpl extends StockTradingServiceGrpc.StockTradingServiceImplBase {
@@ -29,5 +35,48 @@ public class StockTradingServiceImpl extends StockTradingServiceGrpc.StockTradin
                 .build();
         responseObserver.onNext(response);
         responseObserver.onCompleted();
+    }
+
+    @Override
+    public void subscribeStockPrice(StockRequest request, StreamObserver<StockResponse> responseObserver) {
+        String stockSymbol = request.getStockSymbol();
+        Random random = new Random();
+        try {
+            for (int i = 0; i < 10; i++) {
+                if (isClientCancelled(responseObserver)) {
+                    return;
+                }
+                StockResponse response = StockResponse.newBuilder()
+                        .setStockSymbol(stockSymbol)
+                        .setPrice(random.nextDouble(200))
+                        .setTimestamp(Instant.now().toString())
+                        .build();
+                responseObserver.onNext(response);
+                TimeUnit.SECONDS.sleep(1);
+            }
+            responseObserver.onCompleted();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            notifyError(responseObserver, Status.CANCELLED
+                    .withDescription("Stock price subscription interrupted")
+                    .withCause(e)
+                    .asRuntimeException());
+        } catch (Exception e) {
+            notifyError(responseObserver, Status.INTERNAL
+                    .withDescription("Failed to stream stock prices")
+                    .withCause(e)
+                    .asRuntimeException());
+        }
+    }
+
+    private boolean isClientCancelled(StreamObserver<StockResponse> responseObserver) {
+        return responseObserver instanceof ServerCallStreamObserver<StockResponse> serverObserver
+                && serverObserver.isCancelled();
+    }
+
+    private void notifyError(StreamObserver<StockResponse> responseObserver, RuntimeException exception) {
+        if (!isClientCancelled(responseObserver)) {
+            responseObserver.onError(exception);
+        }
     }
 }
