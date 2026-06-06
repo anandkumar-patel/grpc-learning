@@ -1,5 +1,7 @@
 package anand.learn.service;
 
+import anand.stock.grpc.OrderSummary;
+import anand.stock.grpc.StockOrder;
 import anand.stock.grpc.StockRequest;
 import anand.stock.grpc.StockResponse;
 import anand.stock.grpc.StockTradingServiceGrpc;
@@ -36,7 +38,8 @@ public class StockClientService {
             }
 
             @Override
-            public void onCompleted() {}
+            public void onCompleted() {
+            }
         });
 
         return future.get();
@@ -70,5 +73,61 @@ public class StockClientService {
         });
 
         latch.await();
+    }
+
+    public void placeBulkOrder() {
+        StreamObserver<OrderSummary> responseObserver = new StreamObserver<OrderSummary>() {
+
+            @Override
+            public void onNext(OrderSummary orderSummary) {
+                System.out.println("Order Summary received from server :");
+                System.out.println("Total Orders: " + orderSummary.getTotalOrders());
+                System.out.println("Successful Orders :" + orderSummary.getSuccessCount());
+                System.out.println("Total amount :" + orderSummary.getTotalAmount());
+            }
+
+            @Override
+            public void onError(Throwable throwable) {
+                System.out.println("Order summary received error from the server" + throwable.getMessage());
+            }
+
+            @Override
+            public void onCompleted() {
+                System.out.println("Stream completed, server is done sending summary");
+            }
+        };
+
+        StreamObserver<StockOrder> requestObserver = stockTradingServiceStub.bulkStockOrder(responseObserver);
+        // send multiple stream of stock order message/request
+        try {
+            requestObserver.onNext(StockOrder.newBuilder()
+                    .setOrderId("1")
+                    .setStockSymbol("GGL")
+                    .setOrderType("BUY")
+                    .setPrice(11.23)
+                    .setQuantity(10)
+                    .build());
+
+            requestObserver.onNext(StockOrder.newBuilder()
+                    .setOrderId("2")
+                    .setStockSymbol("GGL")
+                    .setOrderType("SELL")
+                    .setPrice(15.23)
+                    .setQuantity(5)
+                    .build());
+
+            requestObserver.onNext(StockOrder.newBuilder()
+                    .setOrderId("3")
+                    .setStockSymbol("LIC")
+                    .setOrderType("SELL")
+                    .setPrice(43.23)
+                    .setQuantity(50)
+                    .build());
+            // done sending orders
+            requestObserver.onCompleted();
+
+        } catch (Exception e) {
+            requestObserver.onError(e);
+        }
     }
 }

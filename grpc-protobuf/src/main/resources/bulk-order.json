@@ -1,0 +1,98 @@
+{
+  "order_id": "1",
+  "order_type": "BUY",
+  "price": 500,
+  "quantity": 2,
+  "stock_symbol": "GOOG"
+},
+{
+  "order_id": "2",
+  "order_type": "SELL",
+  "price": 1000,
+  "quantity": 1,
+  "stock_symbol": "AMZN"
+},
+{
+  "order_id": "3",
+  "order_type": "BUY",
+  "price": 120,
+  "quantity": 10,
+  "stock_symbol": "AAPL"
+},
+{
+  "order_id": "4",
+  "order_type": "SELL",
+  "price": 150,
+  "quantity": 5,
+  "stock_symbol": "TSLA"
+},
+{
+  "order_id": "5",
+  "order_type": "BUY",
+  "price": 80,
+  "quantity": 25,
+  "stock_symbol": "NFLX"
+},
+{
+  "order_id": "6",
+  "order_type": "SELL",
+  "price": 95,
+  "quantity": 20,
+  "stock_symbol": "META"
+},
+{
+  "order_id": "7",
+  "order_type": "BUY",
+  "price": 230,
+  "quantity": 3,
+  "stock_symbol": "AAPL"
+},
+{
+  "order_id": "8",
+  "order_type": "SELL",
+  "price": 1100,
+  "quantity": 1,
+  "stock_symbol": "GOOG"
+},
+{
+  "order_id": "15",
+  "order_type": "BUY",
+  "price": 88,
+  "quantity": 7,
+  "stock_symbol": "META"
+},
+{
+  "order_id": "16",
+  "order_type": "SELL",
+  "price": 93,
+  "quantity": 7,
+  "stock_symbol": "META"
+},
+{
+  "order_id": "17",
+  "order_type": "BUY",
+  "price": 34,
+  "quantity": 100,
+  "stock_symbol": "AMD"
+},
+{
+  "order_id": "18",
+  "order_type": "SELL",
+  "price": 38,
+  "quantity": 80,
+  "stock_symbol": "AMD"
+},
+{
+  "order_id": "19",
+  "order_type": "BUY",
+  "price": 1500,
+  "quantity": 1,
+  "stock_symbol": "NVDA"
+},
+{
+  "order_id": "20",
+  "order_type": "SELL",
+  "price": 1600,
+  "quantity": 1,
+  "stock_symbol": "NVDA"
+}

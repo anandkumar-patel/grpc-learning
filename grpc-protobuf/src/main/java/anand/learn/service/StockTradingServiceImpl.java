@@ -2,9 +2,7 @@ package anand.learn.service;
 
 import anand.learn.entity.Stock;
 import anand.learn.repository.StockRepository;
-import anand.stock.grpc.StockRequest;
-import anand.stock.grpc.StockResponse;
-import anand.stock.grpc.StockTradingServiceGrpc;
+import anand.stock.grpc.*;
 import io.grpc.Status;
 import io.grpc.stub.ServerCallStreamObserver;
 import io.grpc.stub.StreamObserver;
@@ -78,5 +76,38 @@ public class StockTradingServiceImpl extends StockTradingServiceGrpc.StockTradin
         if (!isClientCancelled(responseObserver)) {
             responseObserver.onError(exception);
         }
+    }
+
+    @Override
+    public StreamObserver<StockOrder> bulkStockOrder(StreamObserver<OrderSummary> responseObserver) {
+        //return super.bulkStockOrder(responseObserver);
+        return new StreamObserver<StockOrder>() {
+            private int totalOrders = 0;
+            private double totalAmount = 0;
+            private int successCount = 0;
+            @Override
+            public void onNext(StockOrder stockOrder) {
+                totalOrders++;
+                totalAmount += stockOrder.getPrice()*stockOrder.getQuantity();
+                successCount++;
+                System.out.println("Received Order : "+stockOrder);
+            }
+
+            @Override
+            public void onError(Throwable throwable) {
+                System.out.println("Server is unable to process the request, " + throwable.getMessage());
+            }
+
+            @Override
+            public void onCompleted() {
+                OrderSummary summary = OrderSummary.newBuilder()
+                        .setTotalOrders(totalOrders)
+                        .setSuccessCount(successCount)
+                        .setTotalAmount(totalAmount)
+                        .build();
+                responseObserver.onNext(summary);
+                responseObserver.onCompleted();
+            }
+        };
     }
 }
