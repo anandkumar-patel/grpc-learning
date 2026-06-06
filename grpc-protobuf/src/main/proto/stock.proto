@@ -14,6 +14,9 @@ service StockTradingService {
 
   // client streaming
   rpc bulkStockOrder(stream StockOrder) returns(OrderSummary);
+
+  // bi-directional streaming
+  rpc liveTrading(stream StockOrder) returns(stream TradingStatus);
 }
 
 message StockRequest {
@@ -38,4 +41,11 @@ message OrderSummary {
   int32  total_orders=1;
   double total_amount=2;
   int32 success_count=3;
+}
+
+message TradingStatus {
+  string order_id=1;
+  string status=2; // execute, failed, pending
+  string message=3; // reason for failed or success
+  string timestamp=4;
 }

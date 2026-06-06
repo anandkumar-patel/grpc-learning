@@ -5,6 +5,7 @@ import anand.stock.grpc.StockOrder;
 import anand.stock.grpc.StockRequest;
 import anand.stock.grpc.StockResponse;
 import anand.stock.grpc.StockTradingServiceGrpc;
+import anand.stock.grpc.TradingStatus;
 import io.grpc.stub.StreamObserver;
 import org.springframework.grpc.client.GrpcChannelFactory;
 import org.springframework.stereotype.Service;
@@ -129,5 +130,38 @@ public class StockClientService {
         } catch (Exception e) {
             requestObserver.onError(e);
         }
+    }
+
+    public void startLiveTrading() throws InterruptedException {
+        StreamObserver<StockOrder> requestObserver = stockTradingServiceStub.liveTrading(new StreamObserver<>() {
+            @Override
+            public void onNext(TradingStatus tradingStatus) {
+                System.out.println("Server response :" + tradingStatus);
+            }
+
+            @Override
+            public void onError(Throwable throwable) {
+                System.out.println("Error while streaming :" + throwable.getMessage());
+            }
+
+            @Override
+            public void onCompleted() {
+                System.out.println("Streaming completed...");
+            }
+        });
+
+        // sending multiple stock order request from client
+        for (int i=1;i<=10;i++) {
+            StockOrder stockOrder = StockOrder.newBuilder()
+                    .setOrderId("order" + i)
+                    .setStockSymbol("GOOL" + i)
+                    .setQuantity(2 * i)
+                    .setPrice(1208 * i)
+                    .setOrderType("SELL")
+                    .build();
+            requestObserver.onNext(stockOrder);
+            Thread.sleep(500);
+        }
+        requestObserver.onCompleted();
     }
 }

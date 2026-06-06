@@ -20,6 +20,7 @@ public class GrpcProtobufClientApplication implements CommandLineRunner {
 	public void run(String... args) throws Exception {
 		System.out.println("gRPC client response : "+stockClientService.getStockPrice("GOOGL"));
 		//stockClientService.subscribeStockPrice("GOOGL");
-		stockClientService.placeBulkOrder();
+		//stockClientService.placeBulkOrder();
+		stockClientService.startLiveTrading();
 	}
 }

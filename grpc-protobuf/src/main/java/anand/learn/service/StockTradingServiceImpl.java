@@ -10,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.grpc.server.service.GrpcService;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 
@@ -80,7 +82,6 @@ public class StockTradingServiceImpl extends StockTradingServiceGrpc.StockTradin
 
     @Override
     public StreamObserver<StockOrder> bulkStockOrder(StreamObserver<OrderSummary> responseObserver) {
-        //return super.bulkStockOrder(responseObserver);
         return new StreamObserver<StockOrder>() {
             private int totalOrders = 0;
             private double totalAmount = 0;
@@ -106,6 +107,40 @@ public class StockTradingServiceImpl extends StockTradingServiceGrpc.StockTradin
                         .setTotalAmount(totalAmount)
                         .build();
                 responseObserver.onNext(summary);
+                responseObserver.onCompleted();
+            }
+        };
+    }
+
+    @Override
+    public StreamObserver<StockOrder> liveTrading(StreamObserver<TradingStatus> responseObserver) {
+        return new StreamObserver<>() {
+            @Override
+            public void onNext(StockOrder stockOrder) {
+                System.out.println("Received Order :"+stockOrder);
+                String status = "EXECUTED";
+                String message = "Order placed successfully...";
+                if (stockOrder.getQuantity()<=0) {
+                    status = "FAILED";
+                    message = "Invalid quantity";
+                }
+
+                TradingStatus tradingStatus = TradingStatus.newBuilder()
+                        .setOrderId(stockOrder.getOrderId())
+                        .setMessage(message)
+                        .setStatus(status)
+                        .setTimestamp(LocalDateTime.now().format(DateTimeFormatter.ISO_DATE_TIME))
+                        .build();
+                responseObserver.onNext(tradingStatus);
+            }
+
+            @Override
+            public void onError(Throwable throwable) {
+                System.out.println("Server is unable to process the request, " + throwable.getMessage());
+            }
+
+            @Override
+            public void onCompleted() {
                 responseObserver.onCompleted();
             }
         };
